@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
-import { workStories } from "@/src/data/site";
+import { homeContent, workStories } from "@/src/data/site";
 import { CompadPlayground } from "@/components/compad-playground";
 import { NexusVisual } from "@/components/nexus-visual";
 
@@ -16,7 +16,7 @@ function WorkIllustration({ kind }: { kind: string }) {
       aria-label="Project illustration of a request becoming a completed task"
     >
       <span className="illustration-label" aria-hidden="true">
-        A helping hand
+        Repair requests
       </span>
       <div className="assistant-composition" aria-hidden="true">
         <span className="assistant-orbit">
@@ -36,7 +36,7 @@ function WorkIllustration({ kind }: { kind: string }) {
             <span />
             <span />
           </div>
-          <span className="note-signature">You have the final say.</span>
+          <span className="note-signature">Awaiting confirmation</span>
         </div>
       </div>
       <span className="illustration-caption" aria-hidden="true">
@@ -52,43 +52,45 @@ export function WorkShowcase() {
 
   return (
     <div className="work-showcase">
-      <div className="work-tabs" role="tablist" aria-label="Selected work">
-        {workStories.map((story, index) => (
-          <button
-            key={story.slug}
-            ref={(element) => {
-              buttons.current[index] = element;
-            }}
-            type="button"
-            role="tab"
-            id={`work-tab-${story.slug}`}
-            aria-controls={`work-panel-${story.slug}`}
-            aria-selected={selected === index}
-            tabIndex={selected === index ? 0 : -1}
-            onClick={() => setSelected(index)}
-            onKeyDown={(event) => {
-              const next =
-                event.key === "ArrowRight"
-                  ? (index + 1) % workStories.length
-                  : event.key === "ArrowLeft"
-                    ? (index + workStories.length - 1) % workStories.length
-                    : event.key === "Home"
-                      ? 0
-                      : event.key === "End"
-                        ? workStories.length - 1
-                        : null;
-              if (next !== null) {
-                event.preventDefault();
-                setSelected(next);
-                buttons.current[next]?.focus();
-              }
-            }}
-          >
-            <span>0{index + 1}</span>
-            {story.name}
-          </button>
-        ))}
-      </div>
+      <header className="section-heading">
+        <h2 id="work-title">{homeContent.work.title}</h2>
+        <div className="work-tabs" role="tablist" aria-label="Selected work">
+          {workStories.map((story, index) => (
+            <button
+              key={story.slug}
+              ref={(element) => {
+                buttons.current[index] = element;
+              }}
+              type="button"
+              role="tab"
+              id={`work-tab-${story.slug}`}
+              aria-controls={`work-panel-${story.slug}`}
+              aria-selected={selected === index}
+              tabIndex={selected === index ? 0 : -1}
+              onClick={() => setSelected(index)}
+              onKeyDown={(event) => {
+                const next =
+                  event.key === "ArrowRight"
+                    ? (index + 1) % workStories.length
+                    : event.key === "ArrowLeft"
+                      ? (index + workStories.length - 1) % workStories.length
+                      : event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? workStories.length - 1
+                          : null;
+                if (next !== null) {
+                  event.preventDefault();
+                  setSelected(next);
+                  buttons.current[next]?.focus();
+                }
+              }}
+            >
+              {story.name}
+            </button>
+          ))}
+        </div>
+      </header>
       {workStories.map((story, index) => (
         <article
           key={story.slug}
@@ -99,7 +101,6 @@ export function WorkShowcase() {
           className="work-panel"
           data-work={story.slug}
         >
-          <WorkIllustration kind={story.slug} />
           <div className="work-story">
             <p className="work-category">{story.category}</p>
             <h3>{story.title}</h3>
@@ -107,7 +108,7 @@ export function WorkShowcase() {
             {story.status && <p className="work-status">{story.status}</p>}
             <details className="work-detail">
               <summary>
-                The story behind it <Plus size={17} aria-hidden="true" />
+                My part in the project <Plus size={17} aria-hidden="true" />
               </summary>
               <div>
                 <p className="work-role">{story.role}</p>
@@ -120,6 +121,7 @@ export function WorkShowcase() {
               </div>
             </details>
           </div>
+          <WorkIllustration kind={story.slug} />
         </article>
       ))}
       <noscript>

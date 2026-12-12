@@ -207,7 +207,6 @@ export type Profile = {
   shortAffiliation: string;
   role: string;
   affiliation: string;
-  positioning: string;
   shortBio: string;
   bio: string;
   email: string;
@@ -219,52 +218,36 @@ export type Profile = {
   links: LinkItem[];
 };
 
-// Chapter numerals are print devices for structure only; they carry no facts.
 export const sections = [
-  { id: "enterprise", label: "Work", folio: "I" },
-  { id: "research", label: "Research", folio: "II" },
-  { id: "journey", label: "About", folio: "III" },
-  { id: "contact", label: "Say hello", folio: "IV" },
+  { id: "enterprise", label: "Work" },
+  { id: "research", label: "Research" },
+  { id: "journey", label: "About" },
+  { id: "contact", label: "Say hello" },
 ];
 
 export const homeContent = {
-  hero: {
-    greeting: "Hello, I’m",
-    note: "This is a collection of my projects, research and things still taking shape.",
-    footer: "A few different sides of me",
-  },
   work: {
-    label: "Selected work",
-    title: "A few things I’ve made.",
-    intro:
-      "Some are out in the world. Others are still taking shape. Each began with something I wanted to understand or make better.",
+    title: "Selected work",
   },
   research: {
-    label: "Research & curiosity",
-    title: "There’s more to an image.",
-    intro:
-      "Colour, shape, light, a change of perspective. My research looks at what images can tell us, and how we might work with them.",
+    title: "Research",
   },
   about: {
-    label: "Beyond the projects",
-    title: "Still looking. Still learning.",
-    introduction: "From physics to pictures.",
+    title: "About me",
     paragraphs: [
-      "I started with physics at Southampton, then came to Birmingham for a master’s. Somewhere along the way, questions about how the world works became questions about how we see it.",
-      "These days, I study computer vision as a part-time PhD researcher at the University of Birmingham and lead technology at Allsee. I like being able to follow an idea through a paper, a prototype, and the conversations it starts.",
+      "I studied physics at Southampton, then came to Birmingham for a master’s in AI and machine learning. My first job as a research assistant here was in hydrology.",
+      "These days I lead technology at Allsee. I also work with the MI X Group at the University of Birmingham, where I’m doing a part-time PhD in computer vision.",
+      "I’m particularly interested in what happens after a model makes an image. What if I like the composition but want to change the light? What if it’s a poster and I spot a typo?",
     ],
     image: "/images/hero/home-hero-desktop.webp",
     imageMobile: "/images/hero/home-hero-mobile.webp",
     imageAlt: "Chenyuan looking across a busy city crossing at night",
-    caption: "A different point of view.",
   },
   contact: {
-    label: "Say hello",
-    title: "Let’s compare notes.",
+    title: "Say hello",
     intro:
-      "A question about the work, an idea to explore together, or just something you’d like to share. I’d be glad to hear from you.",
+      "Email is the easiest way to reach me. If you’ve tried the poster editor, I’d love to see what you made.",
   },
-  colophon: "Set in Newsreader & DM Sans.",
 };
 
 export type WorkStory = {
@@ -285,46 +268,45 @@ export const workStories: WorkStory[] = [
     slug: "compad",
     name: "COMPaD",
     category: "Allsee × University of Birmingham",
-    title: "A poster is a starting point.",
+    title: "What if the date changes?",
     description:
-      "Change a word, move an image, try another colour. I’m exploring how a generated design can leave room for the person who finishes it.",
-    role: "I started and lead COMPaD, a joint research project between Allsee and the University of Birmingham.",
+      "Say an exhibition moves from May to June. I want to be able to edit the date on a generated poster without asking the model to redraw the whole thing.",
+    role: "I started and lead COMPaD, a joint project between Allsee and the University of Birmingham.",
     status: "In alpha",
-    highlight: "In alpha",
-    highlightContext: "an editable design, from a short brief",
+    highlight: "COMPaD is in first-stage alpha testing.",
+    highlightContext: "The posters here are editable examples of the idea",
     story: [
-      "Instead of delivering one flattened picture, the project keeps text, images, logos and other elements separate. The aim is to give people a first draft they can keep working with.",
-      "I designed and trained the text-and-image model using an open-source foundation, and built the tools that turn a brief into a design. We’re in first-stage alpha testing, looking closely at visual quality and whether the results remain useful to edit.",
+      "We’re building a tool that takes a short brief and generates a poster with separate layers for the lettering, pictures and logos.",
+      "I adapted and trained an open-source model and wrote the software that assembles the layers. We’re testing how well each poster holds up as people edit it.",
     ],
   },
   {
     slug: "nexus",
     name: "Nexus",
     category: "Allsee · Digital signage",
-    title: "One place for every screen.",
+    title: "What’s playing on each screen?",
     description:
-      "Choosing what plays, deciding when it appears, keeping it all in view. Nexus brings the work behind a network of screens into one place.",
-    role: "I led the redesign and a five-person team, while building much of the software myself.",
+      "I visited customers to see how they scheduled content on their displays. We had about ten versions of the software, depending on the hardware. Our team of five brought them together in Nexus.",
+    role: "I led the team, wrote most of the Python backend and worked on the Java software that runs on the screens.",
     highlight: "200,000+",
     highlightContext: "devices managed worldwide",
     story: [
-      "It started with visiting customers and watching how they worked. Those conversations helped us bring around ten separate platforms into one shared home for customers and their content.",
-      "I wrote most of the backend and contributed to the device software. Nexus now serves more than 1,000 organisations and 50,000 users. Larger features that once took about a month can often reach customers in a few days.",
+      "With Nexus you can lay out a screen, schedule a campaign and check the devices it runs on. Nexus serves more than 1,000 organisations and 50,000 users.",
     ],
   },
   {
     slug: "erp-ai",
     name: "Everyday tools",
-    category: "Allsee · Tools for colleagues",
-    title: "A little less busywork.",
+    category: "Allsee · Internal software",
+    title: "A repair request in plain English",
     description:
-      "Small tasks have a way of filling a day. This assistant helps colleagues work through orders, repairs and warehouse requests, with a chance to check before anything important changes.",
-    role: "I built the AI layer, including the checks that keep people in control.",
+      "I built an assistant so my colleagues can ask for help with orders, warehouse jobs and repairs in their own words. Before it makes an important change, it asks them to check it.",
+    role: "I built the assistant into the order and inventory system we already used.",
     highlight: "≈80%",
     highlightContext: "less time on the tasks we tested",
     story: [
-      "The assistant works inside the company’s existing business rules. It checks who can do what, asks people to confirm important changes and keeps a record of its actions.",
-      "In the everyday tasks we evaluated, colleagues took around 80% less time and made around 99% fewer manual mistakes. Those results describe the tasks tested, rather than every job across the company.",
+      "The assistant checks each person’s permissions and records the actions it takes.",
+      "We observed around 99% fewer manual mistakes in our evaluation. Both the error and time estimates apply only to the tasks we tested.",
     ],
   },
 ];
@@ -333,9 +315,9 @@ export const researchStories = [
   {
     slug: "visualsplit",
     name: "VisualSplit",
-    title: "Take a picture apart.",
+    title: "How much of a photo can we leave out?",
     description:
-      "I wanted to give image models controls we can see and understand. VisualSplit starts with three familiar things: shape, colour and light.",
+      "We kept the edges, a colour map and a count of light and dark pixels. Then we asked a model to rebuild the photograph. Change one of those inputs and you can see what it does.",
     image: "/images/projects/visualsplit/egret-original.webp",
     imageAlt:
       "Original white egret photograph from the VisualSplit colour-editing example",
@@ -344,9 +326,9 @@ export const researchStories = [
   {
     slug: "x360",
     name: "360+x",
-    title: "There’s more than one view.",
+    title: "Inside the museum",
     description:
-      "A place is more than the view in front of you. We brought different viewpoints and sound together to study how they add up to a scene. Take a look around.",
+      "For 360+x, we brought together video from several viewpoints and sound recorded in the same scene. This is one frame from the panoramic camera.",
     image: "/images/projects/x360-panorama.webp",
     imageAlt:
       "A panoramic museum scene from the official 360+x dataset preview",
@@ -360,17 +342,17 @@ export const paperIntroductions: Record<
 > = {
   visualsplit: {
     name: "VisualSplit",
-    title: "Giving image models controls we can understand.",
+    title: "Rebuilding photos from edges, colour and light",
   },
   diff: {
     name: "DIFF",
-    title: "Helping a model recognise a world it hasn’t seen.",
+    title: "Recognising objects in unfamiliar street scenes",
   },
   x360: {
     name: "360+x",
-    title: "Understanding a place from more than one perspective.",
+    title: "Combining panoramic video, first-person views and sound",
   },
-  med: { name: "MeD", title: "Finding the picture in the noise." },
+  med: { name: "MeD", title: "Learning to remove noise without a clean reference photo" },
 };
 
 export const profile: Profile = {
@@ -380,9 +362,8 @@ export const profile: Profile = {
   shortAffiliation: "Allsee · University of Birmingham",
   role: "Head of Technologies · PhD Researcher",
   affiliation: "University of Birmingham · Allsee · Vieunite",
-  positioning: "Research, images & things in progress",
   shortBio:
-    "I’m interested in how we see, how images are made, and what happens when we start playing with them.",
+    "I build software for digital displays at Allsee and study computer vision at the University of Birmingham.",
   bio: "I lead technology at Allsee and study computer vision as a part-time PhD researcher at the University of Birmingham.",
   email: "Chenyuan.Qu@outlook.com",
   primaryContact: {
@@ -1397,7 +1378,7 @@ export const newsItems: NewsItem[] = [
     date: "2026",
     title: "COMPaD entered first-stage alpha testing",
     detail:
-      "We’re trying out the first version: can it make a good-looking poster that people can still edit?",
+      "We’re testing how easy it is to change the text and pictures in a generated poster.",
   },
   {
     date: "5 May 2026",
@@ -1410,7 +1391,7 @@ export const newsItems: NewsItem[] = [
     date: "2025",
     title: "VisualSplit accepted to BMVC 2025",
     detail:
-      "The paper, talk, code and examples are now out in the open for others to try.",
+      "I’ve put the talk, code and image comparisons on the project page.",
     href: "https://chenyuanqu.com/VisualSplit/",
   },
   {
@@ -1424,7 +1405,7 @@ export const newsItems: NewsItem[] = [
     date: "2024",
     title: "360+x selected for a CVPR 2024 oral presentation",
     detail:
-      "The paper, code, research benchmarks, and dataset are available through the public project page.",
+      "We’ve shared the dataset, benchmarks and code alongside the paper.",
     href: "https://x360dataset.github.io/",
   },
   {

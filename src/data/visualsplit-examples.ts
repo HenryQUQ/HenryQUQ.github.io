@@ -23,9 +23,9 @@ export const visualSplitExamples: VisualSplitExample[] = [
   {
     id: "colour",
     label: "Colour",
-    title: "A white bird, in red.",
+    title: "A red egret",
     description:
-      "Paint a new colour into the map. The bird’s outline and the scene’s light help guide the new picture. Look closely at what changes, and what stays familiar.",
+      "We painted the egret red in the colour map. Look down at its feet and you’ll see that they’ve gone from yellow to orange too.",
     original: {
       src: asset("egret-original"),
       alt: "Original photograph of a white egret standing on sunlit rocks",
@@ -47,14 +47,14 @@ export const visualSplitExamples: VisualSplitExample[] = [
         alt: "Edited colour map with the egret region painted red",
       },
     ],
-    ingredientNote: "The change starts here, in the colour map.",
+    ingredientNote: "We kept the original edges and brightness histogram.",
   },
   {
     id: "light",
     label: "Light",
-    title: "Let the light change.",
+    title: "The bridge in the valley",
     description:
-      "A darker valley, or a brighter one. Changing the balance of light gives the scene a different mood, while the same outlines and colour map guide each result.",
+      "We changed the brightness histogram for each version of the valley. Even as the ridge fades into the sky, you can still pick out the bridge over the river.",
     original: {
       src: asset("valley-original"),
       alt: "Original research image of a river winding through a wooded mountain valley",
@@ -65,14 +65,15 @@ export const visualSplitExamples: VisualSplitExample[] = [
     },
     resultLabel: "Brighter",
     ingredients: [],
-    ingredientNote: "From shadows to highlights: the balance of light.",
+    ingredientNote:
+      "The bars count pixels from dark on the left to light on the right.",
   },
   {
     id: "rebuild",
     label: "Rebuild",
-    title: "Three parts. One picture.",
+    title: "Grass on the flying disc",
     description:
-      "An outline, patches of colour, and a record of light and dark. Can those simple ingredients bring a picture back? This is what the model reconstructs from them.",
+      "Drag across the pink disc by the dog’s paws. The model picked up the clump of grass on it, though the individual blades blur together.",
     original: {
       src: asset("dog-original"),
       alt: "Original photograph of a black and white dog beside a pink flying disc on grass",
@@ -100,7 +101,7 @@ export const visualSplitExamples: VisualSplitExample[] = [
       },
     ],
     ingredientNote:
-      "The published reconstruction, including its softer details.",
+      "The model rebuilt the photograph from these three inputs alone.",
   },
 ];
 

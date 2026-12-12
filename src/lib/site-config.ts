@@ -6,11 +6,10 @@ const cleanedBasePath =
 
 export const siteConfig = {
   name: profile.name,
-  title: `${profile.name} (${profile.englishName}) — A personal collection`,
+  title: `${profile.name} (${profile.englishName})`,
   shortTitle: `${profile.name} (${profile.englishName})`,
-  description:
-    `Projects, research and a few things in progress. The personal website of ${profile.name}, also known as ${profile.englishName}, based in Birmingham.`,
-  primaryEmail: "Chenyuan.Qu@outlook.com",
+  description: `${profile.name} (${profile.englishName}), ${profile.location}. ${profile.shortBio}`,
+  primaryEmail: profile.primaryContact.address,
   keywords: [
     "visual intelligence",
     "computer vision",

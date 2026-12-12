@@ -1,4 +1,16 @@
-import { ArrowDown, ArrowUp, ArrowUpRight, Plus } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpRight,
+  Github,
+  GraduationCap,
+  Linkedin,
+  Mail,
+  Plus,
+} from "lucide-react";
+import { Egret, Nickname, PaperPlane } from "@/components/ink-drawings";
+import { Birmingham } from "@/components/birmingham";
+import { Wordmark } from "@/components/wordmark";
 import { SiteHeader } from "@/components/site-header";
 import { PortraitPoster } from "@/components/portrait-poster";
 import { WorkShowcase } from "@/components/work-showcase";
@@ -17,19 +29,12 @@ import {
 } from "@/src/data/site";
 import { withBasePath } from "@/src/lib/site-config";
 
-const folio = (id: string) =>
-  sections.find((section) => section.id === id)!.folio;
-
-function Eyebrow({ id, label }: { id: string; label: string }) {
-  return (
-    <p className="eyebrow">
-      <span className="folio" aria-hidden="true">
-        {folio(id)}
-      </span>
-      {label}
-    </p>
-  );
-}
+const shortcuts = [
+  { kind: "email", icon: Mail },
+  { kind: "github", icon: Github },
+  { kind: "scholar", icon: GraduationCap },
+  { kind: "linkedin", icon: Linkedin },
+];
 
 // The arrow travels with the last word, so it never wraps onto a line alone.
 function NewsTitle({ item }: { item: NewsItem }) {
@@ -73,27 +78,39 @@ export default function HomePage() {
           aria-labelledby="intro-title"
         >
           <div className="site-container hero-layout">
-            <div className="hero-masthead">
-              <p className="eyebrow">{homeContent.hero.greeting}</p>
-              <h1 id="intro-title">
-                {firstName}
-                <span className="hero-surname"> {lastName.join(" ")}.</span>
-              </h1>
-            </div>
             <div className="hero-intro">
+              <h1 id="intro-title">
+                {firstName} <em>{lastName.join(" ")}</em>
+              </h1>
               <p className="hero-name-note">
-                You can call me <em>{profile.englishName}</em>.
+                You can call me <Nickname name={profile.englishName} />.
               </p>
               <p className="hero-lede">{profile.shortBio}</p>
-              <p className="hero-note">{homeContent.hero.note}</p>
-              <a className="text-arrow hero-cta" href="#enterprise">
-                Explore my work <ArrowDown size={18} aria-hidden="true" />
-              </a>
+              <div className="hero-links">
+                {shortcuts.map(({ kind, icon: Icon }) => {
+                  const link = profile.links.find(
+                    (item) => item.kind === kind,
+                  )!;
+                  return (
+                    <a
+                      key={kind}
+                      href={link.href}
+                      target={link.external === false ? undefined : "_blank"}
+                      rel="noreferrer"
+                    >
+                      <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
+                      {link.label}
+                    </a>
+                  );
+                })}
+              </div>
             </div>
             <PortraitPoster />
             <div className="hero-foot">
-              <span>{profile.location}</span>
-              <span>{homeContent.hero.footer}</span>
+              <a className="hero-cta" href="#enterprise">
+                <ArrowDown size={19} aria-hidden="true" /> Explore my work
+              </a>
+              <Birmingham />
             </div>
           </div>
         </section>
@@ -105,15 +122,6 @@ export default function HomePage() {
           aria-labelledby="work-title"
         >
           <div className="site-container">
-            <Reveal>
-              <header className="section-heading">
-                <div>
-                  <Eyebrow id="enterprise" label={homeContent.work.label} />
-                  <h2 id="work-title">{homeContent.work.title}</h2>
-                </div>
-                <p>{homeContent.work.intro}</p>
-              </header>
-            </Reveal>
             <Reveal>
               <WorkShowcase />
             </Reveal>
@@ -128,12 +136,14 @@ export default function HomePage() {
         >
           <div className="site-container research-top">
             <Reveal>
-              <header className="section-heading is-stacked">
-                <div>
-                  <Eyebrow id="research" label={homeContent.research.label} />
+              <header className="section-heading">
+                <div className="illustrated-heading">
                   <h2 id="research-title">{homeContent.research.title}</h2>
+                  <Egret />
                 </div>
-                <p>{homeContent.research.intro}</p>
+                <a className="text-arrow" href="#papers">
+                  Publications <ArrowDown size={16} aria-hidden="true" />
+                </a>
               </header>
             </Reveal>
             <Reveal>
@@ -152,33 +162,24 @@ export default function HomePage() {
           data-surface="stone"
           aria-labelledby="about-title"
         >
-          <figure className="about-scene" data-surface="photo">
-            <picture>
-              <source
-                media="(max-width: 759px)"
-                srcSet={withBasePath(homeContent.about.imageMobile)}
-              />
-              <img
-                src={withBasePath(homeContent.about.image)}
-                alt={homeContent.about.imageAlt}
-                loading="lazy"
-                decoding="async"
-              />
-            </picture>
-            <figcaption className="site-container">
-              <Reveal>
-                <Eyebrow id="journey" label={homeContent.about.label} />
-                <h2 id="about-title">{homeContent.about.title}</h2>
-              </Reveal>
-              <span className="about-caption">{homeContent.about.caption}</span>
-            </figcaption>
-          </figure>
           <div className="site-container section-space">
             <div className="about-grid">
-              <Reveal className="about-introduction">
-                <h3>{homeContent.about.introduction}</h3>
-              </Reveal>
+              <figure className="about-scene">
+                <picture>
+                  <source
+                    media="(min-width: 760px)"
+                    srcSet={withBasePath(homeContent.about.imageMobile)}
+                  />
+                  <img
+                    src={withBasePath(homeContent.about.image)}
+                    alt={homeContent.about.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              </figure>
               <Reveal className="about-copy">
+                <h2 id="about-title">{homeContent.about.title}</h2>
                 {homeContent.about.paragraphs.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
@@ -246,14 +247,14 @@ export default function HomePage() {
             </details>
 
             <div className="recently">
-              <h3>Recently</h3>
+              <h3>News</h3>
               <div>
                 {newsItems.slice(0, 3).map((item) => (
                   <NewsEntry key={item.title} item={item} />
                 ))}
                 <details className="earlier-updates">
                   <summary>
-                    A few earlier moments <Plus size={15} aria-hidden="true" />
+                    Earlier updates <Plus size={15} aria-hidden="true" />
                   </summary>
                   {newsItems.slice(3).map((item) => (
                     <NewsEntry key={item.title} item={item} />
@@ -267,14 +268,16 @@ export default function HomePage() {
         <section
           id="contact"
           className="contact-section section-space"
-          data-surface="rust"
+          data-surface="blue"
           aria-labelledby="contact-title"
         >
           <div className="site-container">
             <div className="contact-grid">
               <Reveal className="contact-main">
-                <Eyebrow id="contact" label={homeContent.contact.label} />
-                <h2 id="contact-title">{homeContent.contact.title}</h2>
+                <div className="illustrated-heading">
+                  <h2 id="contact-title">{homeContent.contact.title}</h2>
+                  <PaperPlane />
+                </div>
                 <a className="contact-email" href={profile.primaryContact.href}>
                   {profile.primaryContact.address}
                   <ArrowUpRight aria-hidden="true" />
@@ -319,12 +322,11 @@ export default function HomePage() {
             </div>
             <footer className="site-footer">
               <a href="#top" className="site-mark" aria-label="Back to top">
-                cq<span>.</span>
+                <Wordmark />
               </a>
               <span>
                 {profile.name} ({profile.englishName}) · {profile.location}
               </span>
-              <span className="colophon">{homeContent.colophon}</span>
               <a href="#top">
                 Back to top <ArrowUp size={15} aria-hidden="true" />
               </a>

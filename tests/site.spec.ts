@@ -22,25 +22,27 @@ test("the introduction leads with the person and an invitation to see the work",
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Chenyuan Qu." }),
+    page.getByRole("heading", { level: 1, name: "Chenyuan Qu" }),
   ).toBeVisible();
   await expect(page.getByText("You can call me Henry.")).toBeVisible();
   await expect(
     page.getByText(
-      "I’m interested in how we see, how images are made, and what happens when we start playing with them.",
+      "I build software for digital displays at Allsee and study computer vision at the University of Birmingham.",
     ),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Explore my work" }),
   ).toHaveAttribute("href", "#enterprise");
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-    "A few things I’ve made.",
-    "There’s more to an image.",
-    "Still looking. Still learning.",
-    "Let’s compare notes.",
+    "Selected work",
+    "Research",
+    "About me",
+    "Say hello",
   ]);
-  await expect(page.locator(".cq-art-controls")).toHaveText(
-    /EditorialGalleryCinema/,
+  await expect(poster(page)).toHaveAttribute("data-playing", "false");
+  await expect(poster(page).locator(".portrait-index")).toHaveText("1 / 3");
+  await expect(poster(page).getByRole("img")).toHaveAccessibleName(
+    /Chenyuan Qu in a city street/,
   );
   await expect(
     page.getByText(/自动切换|每6秒|查看背景|Every 6 seconds|View background/i),
@@ -49,6 +51,45 @@ test("the introduction leads with the person and an invitation to see the work",
     /applied AI engineer|Head of Technologies|200,000/i,
   );
   expect(errors).toEqual([]);
+});
+
+test("the introduction links directly to Henry’s public profiles and personal email", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const intro = page.locator(".hero");
+  for (const [name, href] of [
+    ["Email", "mailto:Chenyuan.Qu@outlook.com"],
+    ["GitHub", "https://github.com/HenryQUQ"],
+    [
+      "Google Scholar",
+      "https://scholar.google.com/citations?hl=en&user=MrHJXYcAAAAJ",
+    ],
+    ["LinkedIn", "https://uk.linkedin.com/in/henry-qu-436621195"],
+  ]) {
+    const link = intro.getByRole("link", { name, exact: true });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", href);
+  }
+  await intro.getByRole("link", { name: "Explore my work" }).click();
+  await expect(page).toHaveURL(/#enterprise$/);
+  await expect(page.locator("#work-title")).toBeInViewport();
+});
+
+test("the skyline clock follows Birmingham time across a minute boundary", async ({
+  page,
+}) => {
+  // The UK is one hour ahead of UTC in July.
+  await page.clock.install({ time: new Date("2026-07-01T12:25:00Z") });
+  await page.goto("/");
+  const city = page.locator(".birmingham");
+  await expect(city).toContainText("Birmingham, UK");
+  await expect(city.locator(".skyline")).toBeVisible();
+  const time = city.locator("time");
+  await expect(time).toHaveText("13:25");
+  await page.clock.fastForward(60_000);
+  await expect(time).toHaveText("13:26");
+  await expect(time).toHaveAttribute("datetime", "13:26");
 });
 
 for (const size of [
@@ -64,14 +105,14 @@ for (const size of [
   }, testInfo) => {
     await page.setViewportSize(size);
     await page.goto("/");
-    await page.getByRole("button", { name: "Editorial", exact: true }).click();
+    await expect(poster(page)).toHaveAttribute("data-style", "street");
     await page.getByRole("link", { name: "Chenyuan Qu, back to top" }).click();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await page.evaluate(() => document.fonts.ready);
     await expect
       .poll(() =>
         page
-          .locator(".cq-person img")
+          .locator('.print[data-depth="0"] img')
           .evaluate((image: HTMLImageElement) => image.naturalWidth),
       )
       .toBeGreaterThan(0);
@@ -85,7 +126,7 @@ for (const size of [
     const controls = await page.locator(".cq-art-controls").boundingBox();
     const footer = await page.locator(".hero-foot").boundingBox();
     expect(controls!.y + controls!.height).toBeLessThanOrEqual(footer!.y);
-    const person = (await page.locator(".cq-person").boundingBox())!;
+    const person = (await page.locator(".print-street img").boundingBox())!;
     expect(person.width).toBeGreaterThan(0);
     const portrait = (await page.locator(".cq-poster").boundingBox())!;
     if (size.width >= 1000) {
@@ -123,26 +164,39 @@ for (const size of [
       .getByRole("link", { name: "Explore my work" })
       .boundingBox())!;
     expect(invitation.y + invitation.height).toBeLessThanOrEqual(size.height);
+    const counter = page.locator(".portrait-index");
+    const lines = await counter.evaluate(
+      (element) =>
+        element.clientHeight / parseFloat(getComputedStyle(element).lineHeight),
+    );
+    expect(lines).toBe(1);
     await checkOverflow(page);
   });
 }
 
-for (const width of [768, 1024, 1440]) {
+for (const width of [390, 768, 1024, 1440]) {
   test(`each work canvas keeps clear of its story at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/#enterprise");
-    for (const name of ["01 COMPaD", "02 Nexus", "03 Everyday tools"]) {
+    for (const name of ["COMPaD", "Nexus", "Everyday tools"]) {
       await page.getByRole("tab", { name }).click();
       const panel = page.getByRole("tabpanel", { name });
       const art = (await panel.locator(".work-illustration").boundingBox())!;
       const story = (await panel.locator(".work-story").boundingBox())!;
-      expect(
-        art.x + art.width <= story.x + 1 || art.y + art.height <= story.y + 1,
-        `${name} canvas and story overlap`,
-      ).toBe(true);
+      if (width < 1000) {
+        expect(
+          story.y + story.height,
+          `${name} should explain the project above the canvas`,
+        ).toBeLessThanOrEqual(art.y + 1);
+      } else {
+        expect(
+          art.x + art.width,
+          `${name} should have the canvas to the left of the story`,
+        ).toBeLessThanOrEqual(story.x + 1);
+      }
     }
     await checkOverflow(page);
   });
@@ -227,15 +281,18 @@ test("printing shows every section without scrolling first", async ({
 test("the masthead takes the tone of the surface beneath it", async ({
   page,
 }) => {
+  // All four surfaces must be tall enough to scroll under the masthead.
+  await page.setViewportSize({ width: 1280, height: 540 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const header = page.locator(".site-header");
   await expect(header).toHaveAttribute("data-tone", "paper");
   for (const [selector, tone, colour] of [
-    ["#enterprise", "stone", "#e4ddcf"],
+    [".hero", "paper", "#faf9f6"],
+    ["#enterprise", "stone", "#f0efe9"],
     ["#study-x360", "night", "#111a1c"],
-    ["#journey", "photo", "#0c191b"],
-    ["#contact", "rust", "#994028"],
+    ["#journey", "stone", "#f0efe9"],
+    ["#contact", "blue", "#2346a3"],
   ]) {
     await page
       .locator(selector)
@@ -329,47 +386,108 @@ test("navigation reaches each section beneath the fixed header", async ({
   }
 });
 
-test("portrait style choices work with keyboard and stop rotation", async ({
+test("turning a print by click or keyboard stops rotation and keeps focus", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Gallery", exact: true }).click();
-  await expect(poster(page)).toHaveAttribute("data-style", "gallery");
-  await expect(
-    page.getByRole("button", { name: "Resume portrait rotation" }),
-  ).toBeVisible();
+  const stack = poster(page);
+  const turn = stack.getByRole("button", {
+    name: "Turn over the top photograph",
+  });
+  await stack.getByRole("button", { name: "Resume portrait rotation" }).click();
+  await expect(stack).toHaveAttribute("data-playing", "true");
+  await turn.click();
+  await expect(stack).toHaveAttribute("data-style", "night");
+  await expect(stack.getByRole("img")).toHaveAccessibleName(/busy crossing/);
+  await expect(stack).toHaveAttribute("data-playing", "false");
+  await expect(turn).toBeFocused();
   await page.keyboard.press("ArrowRight");
-  await expect(
-    page.getByRole("button", { name: "Cinema", exact: true }),
-  ).toBeFocused();
-  await expect(poster(page)).toHaveAttribute("data-style", "cinema");
+  await expect(stack).toHaveAttribute("data-style", "poster");
+  await expect(stack.getByRole("img")).toHaveAccessibleName(/cut-out portrait/);
+  await expect(turn).toBeFocused();
   await page.keyboard.press("Home");
-  await expect(
-    page.getByRole("button", { name: "Editorial", exact: true }),
-  ).toBeFocused();
-  await expect(poster(page)).toHaveAttribute("data-style", "editorial");
-  await expect(poster(page)).toHaveAttribute("data-playing", "false");
+  await expect(stack).toHaveAttribute("data-style", "street");
+  await page.keyboard.press("End");
+  await expect(stack).toHaveAttribute("data-style", "poster");
+  await page.keyboard.press("ArrowLeft");
+  await expect(stack).toHaveAttribute("data-style", "night");
+  await expect(turn).toBeFocused();
+  await stack.getByRole("button", { name: "Previous portrait" }).click();
+  await expect(stack).toHaveAttribute("data-style", "street");
+  await stack.getByRole("button", { name: "Previous portrait" }).click();
+  await expect(stack).toHaveAttribute("data-style", "poster");
+  await stack.getByRole("button", { name: "Next portrait" }).click();
+  await expect(stack).toHaveAttribute("data-style", "street");
+  await expect(stack.locator(".portrait-index")).toHaveText("1 / 3");
 });
 
-test("the progress control cycles all styles and pauses without resetting the selected portrait", async ({
+test("portrait swipes respect direction and leave vertical gestures alone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const stack = poster(page);
+  const turn = stack.getByRole("button", {
+    name: "Turn over the top photograph",
+  });
+  const swipe = (dx: number, dy: number) =>
+    turn.evaluate(
+      (target, delta) => {
+        const box = target.getBoundingClientRect();
+        const touch = (x: number, y: number) =>
+          new Touch({
+            identifier: 0,
+            target,
+            clientX: box.x + box.width / 2 + x,
+            clientY: box.y + box.height / 2 + y,
+          });
+        target.dispatchEvent(
+          new TouchEvent("touchstart", {
+            bubbles: true,
+            touches: [touch(0, 0)],
+          }),
+        );
+        target.dispatchEvent(
+          new TouchEvent("touchend", {
+            bubbles: true,
+            changedTouches: [touch(delta.dx, delta.dy)],
+          }),
+        );
+      },
+      { dx, dy },
+    );
+  await expect(page.locator(".birmingham time")).toBeVisible();
+  await expect(turn).toHaveCSS("touch-action", "pan-y pinch-zoom");
+  await swipe(-80, 4);
+  await expect(stack).toHaveAttribute("data-style", "night");
+  await swipe(42, 90);
+  await expect(stack).toHaveAttribute("data-style", "night");
+  await swipe(12, 0);
+  await expect(stack).toHaveAttribute("data-style", "night");
+  await swipe(80, 0);
+  await expect(stack).toHaveAttribute("data-style", "street");
+  await checkOverflow(page);
+});
+
+test("the progress control cycles all prints and pauses without resetting the selected portrait", async ({
   page,
 }) => {
   test.setTimeout(35000);
   await page.goto("/");
-  await page.getByRole("button", { name: "Editorial", exact: true }).click();
+  await expect(poster(page)).toHaveAttribute("data-style", "street");
   await page.getByRole("button", { name: "Resume portrait rotation" }).click();
-  await expect(poster(page)).toHaveAttribute("data-style", "gallery", {
+  await expect(poster(page)).toHaveAttribute("data-style", "night", {
     timeout: 7500,
   });
-  await expect(poster(page)).toHaveAttribute("data-style", "cinema", {
+  await expect(poster(page)).toHaveAttribute("data-style", "poster", {
     timeout: 7500,
   });
-  await expect(poster(page)).toHaveAttribute("data-style", "editorial", {
+  await expect(poster(page)).toHaveAttribute("data-style", "street", {
     timeout: 7500,
   });
   await page.getByRole("button", { name: "Pause portrait rotation" }).click();
   await page.waitForTimeout(6500);
-  await expect(poster(page)).toHaveAttribute("data-style", "editorial");
+  await expect(poster(page)).toHaveAttribute("data-style", "street");
   await expect(
     page.getByRole("button", { name: "Resume portrait rotation" }),
   ).toBeVisible();
@@ -379,7 +497,9 @@ test("the portrait holds its place while the reader is further down the page", a
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Gallery", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Next portrait", exact: true })
+    .click();
   await page.getByRole("button", { name: "Resume portrait rotation" }).click();
   await page.locator("#contact").scrollIntoViewIfNeeded();
   await expect
@@ -390,7 +510,7 @@ test("the portrait holds its place while the reader is further down the page", a
     )
     .toBe(0);
   await page.waitForTimeout(6500);
-  await expect(poster(page)).toHaveAttribute("data-style", "gallery");
+  await expect(poster(page)).toHaveAttribute("data-style", "night");
 });
 
 test("reduced motion starts with a still portrait and keeps every section readable", async ({
@@ -401,8 +521,12 @@ test("reduced motion starts with a still portrait and keeps every section readab
   await expect(
     page.getByRole("button", { name: "Resume portrait rotation" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Gallery", exact: true }).click();
-  await expect(poster(page)).toHaveAttribute("data-style", "gallery");
+  await page
+    .getByRole("button", { name: "Next portrait", exact: true })
+    .click();
+  await expect(poster(page)).toHaveAttribute("data-style", "night");
+  await page.keyboard.press("End");
+  await expect(poster(page)).toHaveAttribute("data-style", "poster");
   await page.locator(".cq-poster").hover({ position: { x: 30, y: 30 } });
   await expect
     .poll(() =>
@@ -412,44 +536,40 @@ test("reduced motion starts with a still portrait and keeps every section readab
     )
     .toBe("0px");
   await page.locator("#contact").scrollIntoViewIfNeeded();
-  await expect(
-    page.getByRole("heading", { name: "Let’s compare notes." }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Say hello" })).toBeVisible();
 });
 
 test("the selected work can be explored without a mouse and retains the scope of results", async ({
   page,
 }) => {
   await page.goto("/#enterprise");
-  await expect(page.getByRole("tab", { name: "01 COMPaD" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "COMPaD" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await page.getByRole("tab", { name: "02 Nexus" }).click();
-  const nexus = page.getByRole("tabpanel", { name: "02 Nexus" });
+  await page.getByRole("tab", { name: "Nexus" }).click();
+  const nexus = page.getByRole("tabpanel", { name: "Nexus" });
   await expect(nexus).toContainText("200,000+");
   await expect(nexus).toContainText("devices managed");
   await expect(nexus.locator(".work-outcome")).not.toBeVisible();
   await nexus.locator("summary").click();
   await expect(nexus.locator(".work-outcome")).toBeVisible();
   await expect(nexus).toContainText("1,000 organisations and 50,000 users");
-  await page.getByRole("tab", { name: "02 Nexus" }).focus();
+  await page.getByRole("tab", { name: "Nexus" }).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(
-    page.getByRole("tab", { name: "03 Everyday tools" }),
-  ).toBeFocused();
-  const assistant = page.getByRole("tabpanel", { name: "03 Everyday tools" });
+  await expect(page.getByRole("tab", { name: "Everyday tools" })).toBeFocused();
+  const assistant = page.getByRole("tabpanel", { name: "Everyday tools" });
   await expect(assistant.getByRole("heading")).toHaveText(
-    "A little less busywork.",
+    "A repair request in plain English",
   );
   await expect(assistant).toContainText("less time on the tasks we tested");
   await assistant.locator("summary").click();
   await expect(assistant).toContainText("99% fewer manual mistakes");
   await expect(assistant).toContainText(
-    "Those results describe the tasks tested",
+    "Both the error and time estimates apply only to the tasks we tested",
   );
-  await page.getByRole("tab", { name: "03 Everyday tools" }).press("Home");
-  const compad = page.getByRole("tabpanel", { name: "01 COMPaD" });
+  await page.getByRole("tab", { name: "Everyday tools" }).press("Home");
+  const compad = page.getByRole("tabpanel", { name: "COMPaD" });
   await expect(compad).toContainText("In alpha");
   await compad.locator("summary").click();
   await expect(compad).toContainText("first-stage alpha testing");
@@ -474,7 +594,7 @@ test("COMPaD leads the work section while its three posters rotate and retain ed
   const canvas = page.locator(".compad-paper");
   await expect(
     page.getByRole("tablist", { name: "Selected work" }).getByRole("tab"),
-  ).toHaveText(["01COMPaD", "02Nexus", "03Everyday tools"]);
+  ).toHaveText(["COMPaD", "Nexus", "Everyday tools"]);
   await expect(demo).toHaveAttribute("data-playing", "true");
   await expect
     .poll(() =>
@@ -506,7 +626,7 @@ test("COMPaD leads the work section while its three posters rotate and retain ed
       timeout: 7500,
     });
     await expect(
-      page.getByRole("tab", { name: "01 COMPaD", exact: true }),
+      page.getByRole("tab", { name: "COMPaD", exact: true }),
     ).toHaveAttribute("aria-selected", "true");
     expect((await canvas.boundingBox())!.height).toBeCloseTo(height, 0);
   }
@@ -541,13 +661,13 @@ test("poster rotation holds while hovered or hidden and stops for editing", asyn
   await expect
     .poll(() => progress.evaluate((element) => element.getAnimations().length))
     .toBe(1);
-  await page.getByRole("tab", { name: "02 Nexus", exact: true }).click();
+  await page.getByRole("tab", { name: "Nexus", exact: true }).click();
   await expect
     .poll(() => progress.evaluate((element) => element.getAnimations().length))
     .toBe(0);
   await page.waitForTimeout(6500);
   await expect(canvas).toHaveAttribute("data-design", "bloom");
-  await page.getByRole("tab", { name: "01 COMPaD", exact: true }).click();
+  await page.getByRole("tab", { name: "COMPaD", exact: true }).click();
   await page.locator("#contact").scrollIntoViewIfNeeded();
   await expect
     .poll(() => progress.evaluate((element) => element.getAnimations().length))
@@ -664,6 +784,7 @@ test("VisualSplit switches complete experiments and pairs each lighting result w
   const study = page.locator(".visualsplit-study");
   const colourTab = study.getByRole("tab", { name: "Colour", exact: true });
   const lightTab = study.getByRole("tab", { name: "Light", exact: true });
+  await expect(colourTab).toBeEnabled();
   await colourTab.focus();
   await colourTab.press("ArrowRight");
   await expect(lightTab).toBeFocused();
@@ -748,10 +869,11 @@ test("360+x opens inside the scene and supports keyboard, dragging and reset", a
     timeout: 15000,
   });
   const surface = viewer.locator("canvas");
-  // Compare the rendered scene independently of pointer/keyboard focus styling.
+  // Compare the settled scene independently of focus and hover transitions.
   const capture = () =>
     surface.screenshot({
       style: ".panorama-surface { outline: none !important; }",
+      animations: "disabled",
     });
   await expect(surface).toHaveAccessibleName(
     "Inside the 360+x museum panorama",
@@ -764,12 +886,21 @@ test("360+x opens inside the scene and supports keyboard, dragging and reset", a
   expect(initialBounds.width).toBeCloseTo(frame.width, 0);
   expect(initialBounds.height).toBeCloseTo(frame.height, 0);
   await surface.focus();
-  const initial = await capture();
+  let initial = await capture();
+  // The browser may still be compositing the first WebGL frame on a busy GPU.
+  await expect
+    .poll(async () => {
+      const next = await capture();
+      const stable = next.equals(initial);
+      initial = next;
+      return stable;
+    })
+    .toBe(true);
   await surface.press("ArrowRight");
   await surface.press("ArrowUp");
   expect((await capture()).equals(initial)).toBe(false);
   await surface.press("Home");
-  expect((await capture()).equals(initial)).toBe(true);
+  await expect.poll(async () => (await capture()).equals(initial)).toBe(true);
   const bounds = (await surface.boundingBox())!;
   await page.mouse.move(
     bounds.x + bounds.width * 0.45,
@@ -787,7 +918,7 @@ test("360+x opens inside the scene and supports keyboard, dragging and reset", a
     .getByRole("button", { name: "Reset panorama view", exact: true })
     .click();
   await page.mouse.move(0, 0);
-  expect((await capture()).equals(initial)).toBe(true);
+  await expect.poll(async () => (await capture()).equals(initial)).toBe(true);
   await expect(
     page.getByRole("link", { name: "Explore 360+x", exact: true }),
   ).toHaveAttribute("href", "https://x360dataset.github.io/");
@@ -834,8 +965,9 @@ for (const width of [1440, 800, 390, 320]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/#enterprise");
-    await page.getByRole("tab", { name: "01 COMPaD" }).click();
+    await page.getByRole("tab", { name: "COMPaD" }).click();
     const title = page.getByRole("button", {
       name: "Move the poster headline",
       exact: true,
@@ -857,17 +989,25 @@ for (const width of [1440, 800, 390, 320]) {
       .getByRole("button", { name: "Use forest paper", exact: true })
       .click();
     await expect(canvas).toHaveCSS("background-color", "rgb(36, 59, 48)");
+    await page.evaluate(() => document.fonts.ready);
     await title.focus();
     const fontSizeBeforeMove = await title.evaluate(
       (element) => getComputedStyle(element).fontSize,
     );
-    const before = (await title.boundingBox())!;
+    // Focusing the headline can scroll the page. Measure within the artwork.
+    const headlineTop = () =>
+      title.evaluate((element) =>
+        element.getBoundingClientRect().top -
+        element.closest(".compad-paper")!.getBoundingClientRect().top,
+      );
+    const before = await headlineTop();
     await title.press("Shift+ArrowUp");
-    const after = (await title.boundingBox())!;
-    expect(after.y).toBeLessThan(before.y - 5);
+    await expect.poll(headlineTop).toBeLessThan(before - 5);
     await expect(title).toHaveCSS("font-size", fontSizeBeforeMove);
-    await canvas.scrollIntoViewIfNeeded();
-    const titleBeforeDrag = (await title.boundingBox())!;
+    await canvas.evaluate((element) =>
+      element.scrollIntoView({ behavior: "instant", block: "center" }),
+    );
+    const titleBeforeDrag = await headlineTop();
     const flowerBefore = (await flower.boundingBox())!;
     await page.mouse.move(
       flowerBefore.x + flowerBefore.width * 0.4,
@@ -882,7 +1022,7 @@ for (const width of [1440, 800, 390, 320]) {
     await page.mouse.up();
     const flowerAfter = (await flower.boundingBox())!;
     expect(flowerAfter.x).toBeLessThan(flowerBefore.x - 10);
-    expect((await title.boundingBox())!.y).toBeCloseTo(titleBeforeDrag.y, 0);
+    expect(await headlineTop()).toBeCloseTo(titleBeforeDrag, 0);
     const size = page.getByRole("slider", {
       name: "Flower image size",
       exact: true,
@@ -947,7 +1087,7 @@ test("COMPaD follows the clicked element and keeps three designs independently e
   page,
 }) => {
   await page.goto("/#enterprise");
-  await page.getByRole("tab", { name: "01 COMPaD" }).click();
+  await page.getByRole("tab", { name: "COMPaD" }).click();
   const demo = page.getByRole("group", {
     name: "Editable COMPaD poster demo",
     exact: true,
@@ -1177,20 +1317,19 @@ test("existing shared paper URLs open the matching paper", async ({ page }) => {
   await page.goto("/?spotlight=visualsplit");
   await expect(paper(page, "visualsplit")).toHaveAttribute("open", "");
   await expect(paper(page, "diff")).not.toHaveAttribute("open", "");
+  await expect(
+    paper(page, "visualsplit").locator("summary").first(),
+  ).toBeInViewport();
   await page
     .getByRole("navigation", { name: "Primary", exact: true })
     .getByRole("link", { name: "Work", exact: true })
     .click();
-  await expect
-    .poll(() =>
-      page
-        .locator("#enterprise h2")
-        .evaluate((element) => element.getBoundingClientRect().top),
-    )
-    .toBeLessThan(400);
-  expect(
-    (await page.locator("#enterprise h2").boundingBox())!.y,
-  ).toBeGreaterThan(88);
+  // During a smooth return from a paper the heading starts above the screen.
+  await expect(async () => {
+    const heading = (await page.locator("#enterprise h2").boundingBox())!;
+    expect(heading.y).toBeGreaterThan(88);
+    expect(heading.y).toBeLessThan(400);
+  }).toPass({ timeout: 5000 });
   await page.goto("/#publication-med");
   await expect(paper(page, "med")).toHaveAttribute("open", "");
   await expect(
@@ -1324,9 +1463,20 @@ test("essential content and native disclosures work without JavaScript", async (
   const page = await context.newPage();
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Chenyuan Qu." }),
+    page.getByRole("heading", { name: "Chenyuan Qu" }),
   ).toBeVisible();
   await expect(page.locator(".no-script-nav")).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.evaluate(() => document.fonts.ready);
+  const nav = page.locator(".no-script-nav");
+  expect((await nav.boundingBox())!.height).toBeLessThanOrEqual(20);
+  await checkOverflow(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".birmingham")).toContainText("Birmingham, UK");
+  await expect(page.locator(".birmingham time")).toHaveCount(0);
+  await expect(poster(page).getByRole("img")).toBeVisible();
+  await expect(poster(page).locator(".turn-print")).toBeHidden();
+  await expect(poster(page).locator(".cq-art-controls")).toBeHidden();
   await expect(
     page.locator(".publication-row > summary .paper-preview"),
   ).toHaveCount(4);
@@ -1345,13 +1495,13 @@ test("essential content and native disclosures work without JavaScript", async (
     page.getByRole("button", { name: "Open navigation menu" }),
   ).not.toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "One place for every screen." }),
+    page.getByRole("heading", { name: "What’s playing on each screen?" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "A little less busywork." }),
+    page.getByRole("heading", { name: "A repair request in plain English" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "A poster is a starting point." }),
+    page.getByRole("heading", { name: "What if the date changes?" }),
   ).toBeVisible();
   await paper(page, "visualsplit").locator(":scope > summary").click();
   await expect(
@@ -1386,7 +1536,7 @@ test("the homepage, expanded paper and mobile menu pass the accessibility audit"
     ).toEqual([]);
   };
   await audit();
-  await page.getByRole("tab", { name: "01 COMPaD" }).click();
+  await page.getByRole("tab", { name: "COMPaD" }).click();
   await page
     .getByRole("button", { name: "Use forest paper", exact: true })
     .click();
@@ -1424,7 +1574,7 @@ test("static images and identity metadata survive the export", async ({
     expect(response.ok(), source).toBeTruthy();
     expect(response.headers()["content-type"]).toMatch(/^image\//);
   }
-  await expect(page).toHaveTitle("Chenyuan Qu (Henry) — A personal collection");
+  await expect(page).toHaveTitle("Chenyuan Qu (Henry)");
   const graph = await page
     .locator('script[type="application/ld+json"]')
     .textContent();
@@ -1437,4 +1587,49 @@ test("static images and identity metadata survive the export", async ({
     "href",
     "https://chenyuanqu.com/",
   );
+});
+
+test("the example exhibition date can change without redrawing the poster", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#enterprise");
+  const date = page.getByRole("button", { name: "Move the exhibition date" });
+  const flower = page.getByRole("button", { name: "Move the flower image" });
+  const bee = page.locator(".compad-bee");
+  await date.click();
+  await expect(bee).toHaveCount(0);
+  const before = await flower.getAttribute("style");
+  await page
+    .getByRole("textbox", { name: "Exhibition date" })
+    .fill("16–24\nJune");
+  await expect(date).toHaveText("16–24\nJune");
+  await expect(bee).toBeVisible();
+  await expect(bee).toHaveCSS("pointer-events", "none");
+  await expect(bee).toHaveCSS("animation-name", "none");
+  await expect(flower).toHaveAttribute("style", before!);
+  await expect(
+    page.getByRole("button", { name: "Move the poster headline" }),
+  ).toHaveText("BLOOM");
+  await page.getByRole("button", { name: "Undo poster change" }).click();
+  await expect(date).toHaveText("16–24\nMay");
+  await expect(bee).toHaveCount(0);
+  await page.getByRole("button", { name: "Redo poster change" }).click();
+  await expect(bee).toBeVisible();
+});
+
+test("keyboard focus reaches the project description before the editor on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#enterprise");
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByRole("tab", { name: "COMPaD" }).press("Tab");
+  await expect(
+    page.locator("#work-panel-compad .work-detail summary"),
+  ).toBeFocused();
+  expect(
+    (await page.locator("#research-title").boundingBox())!.height,
+  ).toBeLessThan(50);
 });

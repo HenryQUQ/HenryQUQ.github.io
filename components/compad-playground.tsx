@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { Redo2, RotateCcw, Undo2 } from "lucide-react";
+import { Pause, Play, Redo2, RotateCcw, Undo2 } from "lucide-react";
 import { CompadInspector } from "@/components/compad-inspector";
 import { posterDesigns } from "@/src/data/compad-designs";
 import {
@@ -23,6 +23,32 @@ import { withBasePath } from "@/src/lib/site-config";
 import { useReducedMotion } from "@/src/lib/use-reduced-motion";
 
 const rotationDuration = 4500;
+
+function JuneBee() {
+  return (
+    <svg
+      className="compad-bee"
+      viewBox="0 0 96 44"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.7"
+    >
+      <path
+        strokeDasharray="1 5"
+        d="M2 37c13 0 29-8 28-18-1-9-16-4-10 6 7 13 25 15 40 4"
+      />
+      <g transform="rotate(-22 77 21)">
+        <path d="M77 17C60 15 64 1 71 7q4 3 6 10c-1-16 13-14 8-5q-2 3-8 5Z" />
+        <path d="M65 22c5-8 18-8 19 0 1 7-13 8-19 0Zm7-5q-2 6 1 10m4-11q-2 6 1 11" />
+        <circle cx="86" cy="21" r="3.8" fill="currentColor" />
+        <path d="M87 18q0-5 4-6m-2 7q2-4 5-3m-29 6h-3" />
+      </g>
+    </svg>
+  );
+}
 
 export function CompadPlayground() {
   const root = useRef<HTMLDivElement>(null);
@@ -58,6 +84,11 @@ export function CompadPlayground() {
   // Only a paper colour chosen by the reader fades; a new design is laid down.
   const [toneFade, setToneFade] = useState(false);
   const poster = history.present;
+  const date = poster.layers.find((layer) => layer.id === "detail");
+  const isJune =
+    poster.design === "bloom" &&
+    date?.kind === "text" &&
+    /\bjune\b/i.test(date.text);
   const selected =
     poster.layers.find((layer) => layer.id === selectedId) ?? null;
   const selectedIndex = poster.layers.findIndex(
@@ -297,7 +328,7 @@ export function CompadPlayground() {
         }
       }}
     >
-      <span className="illustration-label">Click a detail. Make it yours.</span>
+      <span className="illustration-label">Edit text or move a layer</span>
       <button
         ref={toggle}
         type="button"
@@ -311,6 +342,7 @@ export function CompadPlayground() {
           setPlaying((value) => !value);
         }}
       >
+        {playing ? <Pause size={12} /> : <Play size={12} />}
         <span className="compad-cycle-track" aria-hidden="true">
           <span ref={progress} className="compad-cycle-progress" />
         </span>
@@ -346,6 +378,7 @@ export function CompadPlayground() {
           onClick={() => setSelectedId(null)}
           onFocus={() => setSelectedId(null)}
         />
+        {isJune && <JuneBee />}
         {poster.layers.map((layer, index) => {
           const isText = layer.kind === "text";
           const longestLine = isText
@@ -479,7 +512,7 @@ export function CompadPlayground() {
         </button>
       </div>
       <noscript>
-        <style>{`.compad-tools,.compad-history,.compad-designs,.compad-cycle-toggle{display:none}.compad-layer[data-selected=true]{outline:none}@media(min-width:760px){.compad-paper{left:22%}}`}</style>
+        <style>{`.compad-tools,.compad-history,.compad-designs,.compad-cycle-toggle,.illustration-compad .illustration-label{display:none}.compad-layer[data-selected=true]{outline:none}@media(min-width:760px){.compad-paper{left:22%}}`}</style>
       </noscript>
     </div>
   );

@@ -63,7 +63,7 @@ export function CompadInspector({
         {layer?.kind === "text" ? (
           <>
             <label className="compad-property-title" htmlFor="compad-words">
-              Make it say something.
+              {layer.name}
             </label>
             <textarea
               id="compad-words"
@@ -165,7 +165,7 @@ export function CompadInspector({
           </>
         ) : layer?.kind === "image" ? (
           <>
-            <p className="compad-property-title">Find its place.</p>
+            <p className="compad-property-title">{layer.name}</p>
             <label className="compad-range-label" htmlFor="compad-image-size">
               Size <output>{layer.scale}%</output>
             </label>
@@ -235,7 +235,7 @@ export function CompadInspector({
           </>
         ) : (
           <div className="compad-empty-selection">
-            <p className="compad-property-title">Start with the paper.</p>
+            <p className="compad-property-title">Paper colour</p>
             <p>Pick a colour, or click something on the poster to change it.</p>
           </div>
         )}

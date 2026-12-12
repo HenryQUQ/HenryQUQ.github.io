@@ -1,20 +1,19 @@
-# Chenyuan Qu (Henry) — A personal collection
+# Chenyuan Qu (Henry)
 
-The source for [chenyuanqu.com](https://chenyuanqu.com): Chenyuan's personal collection of projects, research and things in progress. A warm, visual introduction to the person and the work.
+[chenyuanqu.com](https://chenyuanqu.com) is my personal site. I write software for digital displays and study computer vision in Birmingham.
 
-![Homepage preview](docs/screenshots/henry-introduction-desktop.jpg)
+![Desktop homepage](docs/screenshots/henry-introduction-desktop.jpg)
+
+[See the phone layout](docs/screenshots/henry-introduction-mobile.jpg)
 
 ## What is here
 
-- A cover spread: a stacked name beside a layered portrait plate with three compositions, manual selection and a discreet pause/resume control
-- Four numbered chapters on warm paper, with one type scale, one 12-column grid and a header that takes the tone of the surface beneath it
-- Selected work with Nexus product imagery and three editable COMPaD poster designs
-- A VisualSplit comparison study with published colour editing, lighting and reconstruction examples
-- A full-width 360+x night band that opens inside the scene, with drag, keyboard and reset controls, alongside the complete paper library, readable credits and citations
-- A full-height night photograph, a personal introduction, career and education details, updates and contact routes
-- Keyboard navigation, reduced-motion support, native reading without JavaScript and GitHub Pages static export
+- Two photographs and a typographic portrait, with a drawing of Birmingham that keeps local time
+- Three projects, including an editable poster with separate text and image layers
+- VisualSplit comparisons, a 360+x panorama and four publications with figures, citations and links
+- A short biography, news, work history, education and contact details
 
-The site is built with Next.js 14, React, TypeScript and Tailwind CSS, with design tokens and section styles in `app/globals.css` (see `docs/design-spec.md`). Public facts and structured content live in `src/data/site.ts`; source provenance is tracked in `docs/sources.md`.
+The site uses Next.js 14, React, TypeScript and Tailwind CSS. The [design notes](docs/design-spec.md) cover layout, motion and accessibility. Edit profile facts in `src/data/site.ts` and record their provenance in [sources](docs/sources.md).
 
 ## Local development
 
