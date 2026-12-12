@@ -52,7 +52,7 @@ export const metadata: Metadata = {
         url: absoluteUrl("/og.jpg"),
         width: 1170,
         height: 614,
-        alt: "Chenyuan Qu — A personal collection of projects and research",
+        alt: "Chenyuan Qu (Henry) — personal website",
       },
     ],
   },
@@ -79,7 +79,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f2eb",
+  themeColor: "#faf9f6",
   colorScheme: "light",
 };
 

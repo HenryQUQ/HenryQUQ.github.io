@@ -1,22 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, X } from "lucide-react";
+import { ArrowDownRight, X } from "lucide-react";
 import { profile } from "@/src/data/site";
+import { Wordmark } from "./wordmark";
 
 type SiteHeaderProps = {
-  sections: { id: string; label: string; folio: string }[];
+  sections: { id: string; label: string }[];
 };
 
-type Tone = "paper" | "stone" | "night" | "photo" | "rust";
+type Tone = "paper" | "stone" | "night" | "blue";
 
 // Browser chrome follows the surface beneath the masthead.
 const themeColours: Record<Tone, string> = {
-  paper: "#f5f2eb",
-  stone: "#e4ddcf",
+  paper: "#faf9f6",
+  stone: "#f0efe9",
   night: "#111a1c",
-  photo: "#0c191b",
-  rust: "#994028",
+  blue: "#2346a3",
 };
 
 export function SiteHeader({ sections }: SiteHeaderProps) {
@@ -42,7 +42,11 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
         )
           current = id;
       });
-      setActiveId(current);
+      // A short final section may never reach the normal scroll marker.
+      const atEnd =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 1;
+      setActiveId(atEnd ? sections[sections.length - 1].id : current);
       // The deepest surface under the middle of the header sets its tone.
       const probe = (headerRef.current?.offsetHeight ?? 0) / 2;
       let surface: Tone = "paper";
@@ -121,7 +125,7 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
             href="#top"
             aria-label={`${profile.name}, back to top`}
           >
-            cq<span>.</span>
+            <Wordmark trace />
           </a>
           <nav className="desktop-nav" aria-label="Primary">
             {sections.map((section) => (
@@ -132,7 +136,7 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
               >
                 {section.label}
                 {section.id === "contact" && (
-                  <ArrowDown size={14} aria-hidden="true" />
+                  <ArrowDownRight size={16} aria-hidden="true" />
                 )}
               </a>
             ))}
@@ -149,7 +153,7 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
             Menu <span aria-hidden="true">+</span>
           </button>
           <noscript>
-            <style>{`.menu-toggle{display:none!important}.site-header{background-color:var(--header-bg);box-shadow:0 1px 0 var(--rule)}.site-header .header-inner{border-color:transparent}`}</style>
+            <style>{`.menu-toggle{display:none!important}.site-header{background-color:var(--header-bg);box-shadow:0 1px 0 var(--rule)}@media(max-width:360px){.header-inner .wordmark{width:68px}}`}</style>
             <nav className="no-script-nav" aria-label="Navigation">
               {sections.map((section) => (
                 <a key={section.id} href={`#${section.id}`}>
@@ -188,7 +192,7 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
       >
         <div className="mobile-nav-top">
           <span className="site-mark">
-            cq<span>.</span>
+            <Wordmark />
           </span>
           <button
             type="button"
@@ -205,15 +209,12 @@ export function SiteHeader({ sections }: SiteHeaderProps) {
               href={`#${section.id}`}
               onClick={() => setMenuOpen(false)}
             >
-              <span className="mobile-nav-index" aria-hidden="true">
-                {section.folio}
-              </span>
               {section.label}
             </a>
           ))}
         </nav>
         <p>
-          {profile.location}. {profile.positioning}.
+          {profile.name} · {profile.location}
         </p>
       </dialog>
     </>

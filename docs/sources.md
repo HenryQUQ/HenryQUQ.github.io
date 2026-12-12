@@ -2,6 +2,18 @@
 
 Initial public-source research was completed on April 16, 2026. The career narrative and current profile were audited again on August 27, 2026.
 
+## Personal homepage — December 12, 2026
+
+This revision uses the existing profile and research record. The employment, education and publication dates retain the scope of the earlier reviews. No separate review of current job titles, product milestones or publication status was made for this revision.
+
+- The Henry Qu wordmark and the H favicon are original lettering for the site. The lettering is decorative and has no connection to a legal signature. The blue pen illustrations are drawn in SVG. The cityscape groups Birmingham landmarks in a single composition. Its clock shows UK local time using the browser’s Europe/London time zone.
+- The first two prints use the existing street and night photographs. The third places the original street portrait over blue lettering using the existing luminance mask. The About section uses the wider crop of the night scene on phones and the portrait crop on desktop. Neither photo is assigned a location.
+- The digital display work, physics degree, hydrology research, part-time PhD and industry responsibilities are drawn from the role and education records below. Project summaries retain the original scope of the figures and alpha status. Public profile links and the primary email are also available near the introduction.
+- The May exhibition dates, gallery numbers and opening hours are sample text on the three interactive poster concepts. They describe a fictional exhibition. The official record of the COMPaD project is unchanged.
+- The VisualSplit examples discuss details visible in the existing published images. The original input, output, histogram and descriptor files remain unchanged. The egret sketch is an illustration.
+- The face in HenryQUQ takes its letters from the GitHub handle on this page. The sky, bus, bee, fish and paper post are original illustrations. The skyline changes at fixed UK hours, independent of actual sunrise or sunset.
+- The Open Graph image and README previews are browser captures of this version of the site.
+
 ## Visual upgrade — September 26, 2026
 
 A presentation update only: typography, colour surfaces, layout and motion changed; no career, project-status, authorship or impact facts were added or altered.

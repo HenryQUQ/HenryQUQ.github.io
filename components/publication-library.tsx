@@ -26,7 +26,11 @@ export function PublicationLibrary() {
       ) as HTMLDetailsElement | null;
       if (detail) {
         detail.open = true;
-        requestAnimationFrame(() => detail.scrollIntoView({ block: "start" }));
+        // A shared URL is a destination. Only animate journeys made within the page.
+        detail.scrollIntoView({
+          block: "start",
+          behavior: includeLegacyQuery ? "instant" : "auto",
+        });
       }
     };
     const onHashChange = () => openSharedPaper();
@@ -38,7 +42,7 @@ export function PublicationLibrary() {
   return (
     <div className="publication-library" id="papers">
       <div className="library-heading">
-        <h3>A little more reading.</h3>
+        <h3>Publications</h3>
         <span className="num">
           {Math.min(...publications.map((paper) => paper.year))}–
           {Math.max(...publications.map((paper) => paper.year))}

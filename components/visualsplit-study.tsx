@@ -44,7 +44,13 @@ export function VisualSplitStudy() {
   }
 
   return (
-    <div className="visualsplit-study" data-ready={ready}>
+    <div
+      className="visualsplit-study"
+      data-ready={ready}
+      data-red-egret={
+        (example.id === "colour" && comparison === 0) || undefined
+      }
+    >
       <div
         className="visualsplit-tabs"
         ref={tabListRef}

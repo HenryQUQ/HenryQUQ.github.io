@@ -110,24 +110,19 @@ export const posterDesigns: PosterDesign[] = [
         }),
         lettering(
           "note",
-          "Field note",
-          "A FIELD GUIDE\nTO THE EVERYDAY",
+          "Exhibition note",
+          "BOTANICAL\nEXHIBITION",
           7,
           33,
           32,
           2.6,
           { leading: 1.5, tracking: 0.02 },
         ),
-        lettering(
-          "detail",
-          "Specimen note",
-          "Colour.\nTexture.\nLiving form.",
-          7,
-          51,
-          29,
-          4,
-          { font: "serif", italic: true, leading: 1.15 },
-        ),
+        lettering("detail", "Exhibition date", "16–24\nMay", 7, 51, 29, 4, {
+          font: "serif",
+          italic: true,
+          leading: 1.15,
+        }),
         lettering("headline", "Poster headline", "BLOOM", 5, 74, 91, 22.5, {
           font: "serif",
           italic: true,
@@ -138,7 +133,7 @@ export const posterDesigns: PosterDesign[] = [
         lettering(
           "caption",
           "Poster caption",
-          "THE ART OF LOOKING CLOSER",
+          "GALLERY 01    /    10 AM TO 5 PM",
           7,
           94,
           74,
@@ -190,7 +185,7 @@ export const posterDesigns: PosterDesign[] = [
         lettering(
           "note",
           "Material note",
-          "ONE SHEET.\nENDLESS POSSIBILITIES.",
+          "16–24 MAY\nPOLISHED ALUMINIUM",
           7,
           37,
           52,
@@ -207,7 +202,7 @@ export const posterDesigns: PosterDesign[] = [
         lettering(
           "caption",
           "Poster caption",
-          "A STUDY IN BALANCE & TENSION",
+          "GALLERY 02    /    SCULPTURE",
           7,
           94,
           81,
@@ -248,7 +243,7 @@ export const posterDesigns: PosterDesign[] = [
         lettering(
           "note",
           "Photo note",
-          "A DIFFERENT\nPOINT OF VIEW",
+          "16–24 MAY\nSTREET PHOTOGRAPHY",
           11,
           18,
           51,
@@ -270,7 +265,7 @@ export const posterDesigns: PosterDesign[] = [
         lettering(
           "caption",
           "Poster caption",
-          "New perspectives on familiar places.",
+          "Gallery 03    /    Photographs",
           7,
           94,
           81,

@@ -1,58 +1,38 @@
-# Chenyuan Qu — a personal collection
+# Chenyuan Qu — personal homepage
 
-## Visual thesis
+## Visual direction
 
-A bound, numbered folio on warm paper. The cover is an oversized, stacked name beside a layered portrait mounted as a printed plate; four chapters follow — I Work, II Research, III About, IV Contact — and the book closes on the email address, as it opened on the name. Ink and rust carry the interface; the artwork supplies the colour. Three full-width pauses break the paper: the 360+x night band, the night photograph in About and the rust colophon.
+A name, a short introduction and a small stack of prints on warm white paper. The Henry Qu lettering, the pen stroke beneath Henry and the little drawing of Birmingham belong to the same page. Keep room around them. The photographs and experiments supply the rest of the colour.
 
-The September 2026 upgrade raised craft by removing variation: one type scale, one 12-column grid, one surface ladder, one vocabulary for tabs, links and disclosures. The only new ornaments are print devices made from existing content — chapter numerals, crop marks, credit lines and a colophon.
+## Reading order
 
-## System
+1. Open with the full name and Henry’s own introduction. Give visitors direct access to email, GitHub, Google Scholar and LinkedIn. The first print is the street portrait. Show the city and its local time beside the link to the work.
+2. Keep the three project names visible. On desktop the project sits to the left of its story. On small screens the explanation comes first. Keep the project status visible and use a native disclosure for Henry’s contribution and the qualified results.
+3. Link directly to the papers from the Research heading. Lead with the egret from VisualSplit, then let the visitor look around the 360+x museum. Follow with the illustrated publication list.
+4. Place a second photograph next to the biography. Keep experience and education together in one disclosure. Give three updates space on the page, with earlier entries available below them.
+5. Close with the personal address, profile links, other email addresses and a return to the top.
 
-All values live as tokens at the top of `app/globals.css`; component styles reference them rather than raw values.
+## Details
 
-- **Surfaces.** Each section declares `data-surface` — `paper` (#f5f2eb), `stone` (#e4ddcf), `night` (#111a1c), `photo` or `rust` (#994028). The surface rebinds `--on`, `--on-muted`, `--accent` and the rule colours, so text, hairlines and accents follow it. Rhythm down the page: paper hero → stone work → paper research → night 360+x → paper reading list → photograph → stone biography → rust contact.
-- **Colour.** Ink #252f2c, muted #555c55 (≥ 5:1 on paper and stone), rust #994028, rust-lit #e08a66 on dark surfaces, cream #f1ede2 and quiet #b8c1bd on night. Rust is budgeted: at most three marks per screen — the name's “Qu.”, “Henry”, chapter numerals, 2 px selection bars, Recently dates and oral-presentation credits. Selected states are ink text with a 2 px rust bar; hover moves toward ink and never uses rust.
-- **Type.** Newsreader for display, DM Sans (with its optical-size axis) for reading. Fluid tokens: hero 80–158 px, stage 56–104, h2 44–76, h3 34–48, h4 26–32, lead 19–28; body 17/15/14 px; labels 13 px (12 on phones); eyebrows 12 px; image chips 11 px, the minimum. Aligned numerals (dates, year ranges) use Newsreader. Italics are reserved for “Qu.”, “Henry”, chapter numerals and the About caption.
-- **Grid.** 12 columns of 80 px with 20 px gutters inside the 1180 px container, stacking below 1000 px. Three alignment lines at 1440 px: text (column 1), list (column 5) and aside (column 9). Breakpoints 540 / 760 / 1000 px; section spacing `clamp(64px, 8vw, 120px)`.
-- **Header.** One `--header-h` (88 px; 72 px on short screens; 64 px on phones) drives the masthead, scroll padding and every sticky offset. Once scrolled, the masthead takes the tone of the surface beneath it — translucent paper or stone, opaque night, a scrim over the photograph, rust over contact — and the browser theme colour follows. Without JavaScript it stays paper.
-- **Motion.** Durations 120 / 200 / 320 / 560 / 900 ms; easings `--ease-out`, `--ease-out-expo`, `--ease-in-out`. Named patterns: settle (content below the fold eases in once; anything already on screen is never hidden), draw (link rules draw in on hover and keyboard focus), nudge (arrows move 3 px), bar (selection bars scale in), unfold (disclosures animate to auto height where supported), lay-down (each COMPaD design is laid down as a fresh sheet) and press. Hover effects apply only to fine pointers.
+- Use Newsreader for names and headings and DM Sans for reading. The wordmark, skyline, egret and paper plane are original SVG paths. Use the same wordmark in the header, mobile menu and footer.
+- The light surfaces are warm white `#faf9f6` and stone `#f0efe9`. Pen marks and the contact section use blue `#2346a3`. The panorama uses `#111a1c`. The fixed navigation follows the surface beneath it. Keep enough room above anchor destinations for the compact header.
+- Set the maximum content width to 1180 pixels. Stack project content below 1000 pixels and switch to a mobile menu below 760. Keep the invitation to explore visible on short phones.
+- The print stack starts still. A click or horizontal swipe turns a print. Arrow keys, Home, End and dedicated controls also work. The optional slide show pauses offscreen and in background tabs. A pointer over the third print shifts the lettering and portrait independently.
+- Use the local time in Birmingham for the hands of Old Joe and the adjacent time. Update both together on minute boundaries and on return to the page. The drawing and place name remain available without scripting.
+- Keep the [small discoveries](easter-eggs.md) within the space already reserved for the drawings. They should never interrupt navigation, take focus away from the reader or move the text. The four interactive drawings use ordinary buttons. Keep them still for readers who prefer reduced motion.
+- Respect reduced motion throughout. Keep disclosures, figures, citations, credits, shared paper links and the static export usable without JavaScript. Keep fonts and images local to the export and support a project base path.
 
-## Content plan
+## Voice and sources
 
-1. Introduction: meet Chenyuan through his name and curiosity about images. One paragraph and one invitation; professional roles move to the biography. The name leads the page's type scale on every screen size.
-2. I — Selected work: COMPaD first, then Nexus and Everyday tools. The interactive canvas takes seven columns; a short human description sits on the aside line. Roles, engineering detail and qualified outcomes stay in the project disclosure. Alpha status remains visible.
-3. II — Research: one heading, then VisualSplit as a generous interactive comparison, then 360+x as a full-width night band, then the paper library. Credits read as one line: name, venue (linked to its paper entry), role and any oral presentation.
-4. III — About: the night photograph fills the screen, followed by a personal account of the route from physics to computer vision. Experience, education and earlier updates remain available without taking over the page.
-5. IV — Contact: an invitation to compare notes; the email address is the last display line, with public profiles listed on the aside line and a colophon in the footer.
-
-## Interaction thesis
-
-- The portrait's depth and three compositions make the opening feel like a living printed page. Preserve its manual controls, 4.5-second rotation and discreet progress toggle. In the Editorial composition, the poster's “Qu.” is a lighter terracotta so the name keeps the only solid rust “Qu.”.
-- COMPaD's three independently editable posters cycle every 4.5 seconds inside the first project. Work tabs remain manual. A short project story stays beside the large canvas while scrolling on desktop.
-- Quiet entrance and section reveals lead to a second hands-on moment: a 360+x panorama viewed from inside the scene, ready to look around on arrival.
-
-## Voice
-
-Use concise, natural English in the first person. Lead with interests and the work itself. Avoid an applied-engineer pitch, business-results headlines, tools-and-skills inventories and repeated slogans. Keep AI terminology where it explains the actual work, rather than using it as a personal label. Preserve the verified research and technology roles in the biography and structured identity metadata. Design metaphors (folio, plate, band) are never written onto the page as copy.
-
-Nexus manages 200,000+ devices; ERP estimates apply only to tasks evaluated; COMPaD is in first-stage alpha testing; 360+x is a collaborative paper with an oral presentation. Do not invent clients, released interfaces, testimonials, hobbies or accomplishments. Author roles in credits are derived from author order, never typed by hand.
-
-## Composition and accessibility
-
-- Two fonts: DM Sans for reading and Newsreader for display type.
-- Warm paper, charcoal ink and rust, with full-width photographic and colour changes between sections. Keep controls understated and the imagery generous. Images have square corners; controls are round with 44 px targets; hairlines separate.
-- Fit the introduction inside common desktop and tablet viewports and 390 × 844 phones, with the fixed header included in the height budget. On shorter phones the invitation to explore stays in the first screen and the portrait may follow below it.
-- Visible keyboard focus, native disclosures, meaningful links and image alternatives. Preserve anchor and shared paper URLs. Arrows mean direction: down within the page, up to the top, up-right for other sites.
-- Reduced motion disables initial automatic playback, parallax, reveals and glides. Portrait and poster timers pause offscreen and in background tabs; reading remains possible without JavaScript.
-- Keep static export and base-path support; site imagery stays local under public/. Load derivatives sized for their display, never multi-megabyte originals for thumbnails.
+Write in the first person with short, concrete examples. The date on the exhibition poster is something the visitor can actually change. The egret’s feet, the bridge in the valley and the flying disc are details readers can inspect in the published experiments. Keep the measured results and their qualifications together. See [sources](sources.md) for the scope of each claim.
 
 ## Verification
 
-Run lint, strict typechecking, a production export and the browser suite. Inspect 320, 360, 375, 390, 414, 768, 1024, 1280, 1366, 1440 and 1920 px layouts. Cover navigation, header tone, portrait and poster playback, independent edits, manual project selection, canvas and story separation, the immersive panorama, publication links, credits and citations, disclosures, reduced motion, no-JavaScript reading, metadata and overflow.
+Run lint, strict typechecking, a production export and the browser suite. Check desktop, tablet and mobile screenshots, including short phones. Test keyboard and touch navigation, optional playback, the local clock, the poster editor, shared paper URLs, citations, the panorama, disabled scripting and reduced motion.
 
-## Project visuals — September 2026 refinement
+## Project visuals
 
-Nexus uses the product's own Campaigns and content-scheduling previews and logo, arranged on a pale blue field. These are the publicly served feature images from the supplied Nexus site, selected after inspecting the authenticated workspace. COMPaD is a working poster canvas with three original compositions and independent editable lettering and photographic layers. The artwork remains explicitly credited as an interactive concept, not a screenshot of the alpha product.
+Nexus uses the product's own Campaigns and content-scheduling previews and logo, arranged on a pale blue field. These are the publicly served feature images from the supplied Nexus site, selected after inspecting the authenticated workspace. COMPaD is a working poster canvas with three original compositions and independent editable lettering and photographic layers. The artwork remains labelled as an interactive concept.
 
 ### VisualSplit, through actual examples
 
@@ -80,4 +60,4 @@ The work selector opens on COMPaD. Its three poster designs cycle within the can
 
 Let the posters demonstrate the idea before the controls do. In bloom pairs oversized lettering with a photographic specimen and a field-guide hierarchy. Form & space uses cobalt, an aluminium ribbon sculpture, and contrasting display type. City in flux sets acid-yellow lettering against a tightly cropped architectural photograph. Small edition marks, captions and rules make each composition feel like a considered printed piece. Concept copy belongs in `src/data/compad-designs.ts`, separate from career facts.
 
-The inspector follows the selected object, with no Text/Image picker or type badges. Every word on the poster is editable. Text exposes wording and typography; the photograph exposes scale, rotation, opacity and flip. Selection outlines, corner brackets and drag feedback explain the action; undo/redo and layer ordering make experimentation reversible. Each design retains its own edits and undo history while switching in the current page session. On phones, place the larger poster above a compact inspector with room for touch controls.
+The inspector follows the selected object, with the name of the selected layer above its controls. Every word on the poster is editable. Text exposes wording and typography; the photograph exposes scale, rotation, opacity and flip. Selection outlines, corner brackets and drag feedback explain the action; undo/redo and layer ordering make experimentation reversible. Each design retains its own edits and undo history while switching in the current page session. On phones, place the larger poster above a compact inspector with room for touch controls.
